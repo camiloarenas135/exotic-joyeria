@@ -73,9 +73,9 @@ async function uploadWebp(file: File, maxWidth: number): Promise<string> {
   const ext = file.name.split('.').pop()?.toLowerCase() || '';
   if (!allowed.includes(ext)) throw new Error('Usa una imagen .jpg, .png o .webp.');
   const compressed = await imageCompression(file, {
-    maxSizeMB: 0.4,
+    maxSizeMB: 1,
     maxWidthOrHeight: maxWidth,
-    initialQuality: 0.85,
+    initialQuality: 0.92,
     fileType: 'image/webp',
     useWebWorker: false, // el worker descarga código de jsdelivr y la CSP lo bloquea
   });
@@ -158,7 +158,7 @@ export default function AdminBanners() {
     setUploading(kind);
     setFormError(null);
     try {
-      const url = await uploadWebp(file, kind === 'desktop' ? 1920 : 900);
+      const url = await uploadWebp(file, kind === 'desktop' ? 2400 : 1280);
       setForm((f) => (kind === 'desktop' ? { ...f, image_desktop: url } : { ...f, image_mobile: url }));
     } catch (err: any) {
       setFormError(err?.message || 'No se pudo subir la imagen.');

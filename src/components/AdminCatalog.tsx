@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import imageCompression from 'browser-image-compression';
+import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor } from '../lib/images';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Edit2, X, Save, Upload, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { sanitizeString, sanitizeNumber, sanitizeSearchQuery, toTitleCase } from '../lib/sanitize';
@@ -233,28 +234,34 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
     setUploadProgress(10);
 
     try {
-      const options = {
-        maxSizeMB: 0.3, // ~150-300 KB: el catálogo carga 15 fotos por página
-        maxWidthOrHeight: 1200, // Suficiente para el modal de detalle en pantallas retina
-        initialQuality: 0.85,
-        fileType: 'image/webp',
-        useWebWorker: false, // el worker descarga código de jsdelivr y la CSP lo bloquea
-        onProgress: (progress: number) => {
-          setUploadProgress(10 + (progress * 0.8));
-        }
-      };
-      
-      const compressedFile = await imageCompression(file, options);
-      
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.webp`;
-      const filePath = `products/${fileName}`;
+      // Alta calidad: foto grande para el detalle + miniatura para el catálogo
+      const fullFile = await imageCompression(file, {
+        ...FULL_IMAGE_OPTIONS,
+        onProgress: (progress: number) => setUploadProgress(10 + progress * 0.5),
+      });
+      const thumbFile = await imageCompression(file, {
+        ...THUMB_IMAGE_OPTIONS,
+        onProgress: (progress: number) => setUploadProgress(60 + progress * 0.2),
+      });
 
-      const { error: uploadError } = await supabase.storage
+      const { full: filePath, thumb: thumbPath } = newProductImagePaths();
+      const uploadOpts = {
+        contentType: 'image/webp',
+        cacheControl: '31536000', // nombres únicos: seguro cachear un año
+      };
+
+      let { error: uploadError } = await supabase.storage
         .from('product-images')
-        .upload(filePath, compressedFile, {
-          contentType: 'image/webp',
-          cacheControl: '31536000', // nombres únicos: seguro cachear un año
-        });
+        .upload(thumbPath, thumbFile, uploadOpts);
+
+      if (!uploadError) {
+        ({ error: uploadError } = await supabase.storage
+          .from('product-images')
+          .upload(filePath, fullFile, uploadOpts));
+        if (uploadError) {
+          await supabase.storage.from('product-images').remove([thumbPath]);
+        }
+      }
 
       if (uploadError) {
         // Detect storage quota / size errors
@@ -421,13 +428,7 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
       
       // Delete images from Storage if they are Supabase Storage URLs
       if (product && product.images && product.images.length > 0) {
-        const filesToDelete = product.images
-          .filter(url => url.includes('product-images'))
-          .map(url => {
-            const parts = url.split('product-images/');
-            return parts.length > 1 ? parts[1] : null;
-          })
-          .filter(Boolean) as string[];
+        const filesToDelete = storagePathsFor(product.images);
 
         if (filesToDelete.length > 0) {
           await supabase.storage
@@ -491,12 +492,9 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
     setBulkDeleting(true);
     try {
       downloadBackupCsv(products.filter(p => selectedIds.has(p.id)));
-      const filesToDelete = products
-        .filter(p => selectedIds.has(p.id))
-        .flatMap(p => p.images || [])
-        .filter(url => url.includes('product-images/'))
-        .map(url => url.split('product-images/')[1])
-        .filter(Boolean) as string[];
+      const filesToDelete = storagePathsFor(
+        products.filter(p => selectedIds.has(p.id)).flatMap(p => p.images || [])
+      );
 
       const { error } = await supabase.from('products').delete().in('id', ids);
       if (error) throw error;

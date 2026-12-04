@@ -4,6 +4,7 @@ import { type Product } from '../context/AppContext';
 import { formatCOP, discountLabel, applyDiscount, wholesaleSavings } from '../lib/pricing';
 import { whatsappLink } from '../lib/config';
 import { useVariantStockMode } from '../lib/stock';
+import { thumbUrl } from '../lib/images';
 
 interface Props {
   product: Product;
@@ -15,8 +16,11 @@ interface Props {
 const ProductCard: React.FC<Props> = ({ product, index, onSelect, onAddToCart }) => {
   const [hover, setHover] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  const [thumbFailed, setThumbFailed] = useState(false);
   const images = product.images && product.images.length > 0 ? product.images : [product.image];
-  const shown = hover && images[1] ? images[1] : images[0];
+  const shownFull = hover && images[1] ? images[1] : images[0];
+  // Miniatura liviana para el catálogo; si no existe, la foto grande
+  const shown = thumbFailed ? shownFull : thumbUrl(shownFull);
   const soldOut = product.stock <= 0;
   const hasVariants = (product.variants?.length ?? 0) > 0;
   const byVariant = useVariantStockMode();
@@ -52,7 +56,7 @@ const ProductCard: React.FC<Props> = ({ product, index, onSelect, onAddToCart })
             {...{ fetchPriority: priority ? 'high' : 'auto' }}
             decoding="async"
             referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
+            onError={() => (shown !== shownFull ? setThumbFailed(true) : setImgFailed(true))}
             className={`w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03] ${soldOut ? 'opacity-60' : ''}`}
           />
         ) : (

@@ -62,7 +62,7 @@ export default function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                       El Oro Laminado que manejamos en Exotic Joyería tiene <strong className="text-gold">5 Años de garantía</strong> por cambio o pérdida de color. No se garantiza por rupturas o rayones.
                     </p>
                     <p className="font-sans font-light text-white/70 leading-relaxed text-base md:text-lg text-center">
-                      Resaltamos que manejamos chapado en 18 kilates con más de 5 micras de Oro, <strong className="text-gold">LA MEJOR CALIDAD</strong>.
+                      Resaltamos que manejamos chapado en 18 kilates con 25 micras de Oro, <strong className="text-gold">LA MEJOR CALIDAD</strong>.
                     </p>
                     <p className="font-sans font-light text-white/70 leading-relaxed text-base md:text-lg text-center">
                       Si deseas hacer un cambio de accesorio por temas de garantía en Oro laminado, <strong>no nos hacemos cargo de costos de envíos y demás</strong>.

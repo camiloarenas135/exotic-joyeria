@@ -200,7 +200,7 @@ export default function Home() {
               }
             >
               <p className="leading-relaxed mb-4">
-                Chapado en 18 kilates con más de 5 micras de oro. Cada pieza tiene 5 años de garantía por cambio o pérdida de color.
+                Chapado en 18 kilates con 25 micras de oro. Cada pieza tiene 5 años de garantía por cambio o pérdida de color.
               </p>
               <p className="leading-relaxed mb-8">Conoce quiénes somos y las certificaciones que respaldan la calidad de lo que usas.</p>
               <div className="flex flex-wrap gap-3">
