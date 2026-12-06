@@ -10,6 +10,7 @@ import AdminBanners from './AdminBanners';
 import AdminPromos from './AdminPromos';
 import AdminWholesalers from './AdminWholesalers';
 import AdminKit from './AdminKit';
+import NewVersionBanner from './NewVersionBanner';
 
 type AdminTab = 'vip' | 'catalog' | 'orders' | 'stats' | 'categories' | 'banners' | 'promos' | 'wholesalers' | 'kit';
 
@@ -295,6 +296,7 @@ export default function AdminPanel() {
   return (
     <div className="min-h-screen bg-white text-black p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
+        <NewVersionBanner />
         {/* Header */}
         <header className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 mb-8 pb-6 border-b border-black/10">
           <div className="flex items-center gap-6">

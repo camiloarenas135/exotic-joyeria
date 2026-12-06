@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import imageCompression from 'browser-image-compression';
-import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor } from '../lib/images';
+import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor, isLegacyProductImage } from '../lib/images';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Edit2, X, Save, Upload, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { sanitizeString, sanitizeNumber, sanitizeSearchQuery, toTitleCase } from '../lib/sanitize';
@@ -277,11 +277,15 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
         .from('product-images')
         .getPublicUrl(filePath);
 
-      setFormData(prev => ({ 
-        ...prev, 
-        images: [...prev.images, publicUrl],
-        image: prev.images.length === 0 ? publicUrl : prev.image
-      }));
+      // Renovar fotos: la foto nueva toma el lugar de la primera foto vieja (baja resolución),
+      // así la "Principal" se actualiza sin tener que borrar a mano. Si no hay viejas, se agrega al final.
+      setFormData(prev => {
+        const oldIdx = prev.images.findIndex(isLegacyProductImage);
+        const images = oldIdx >= 0
+          ? prev.images.map((img, i) => (i === oldIdx ? publicUrl : img))
+          : [...prev.images, publicUrl];
+        return { ...prev, images, image: images[0] || '' };
+      });
       setUploadProgress(100);
       
       setTimeout(() => {
@@ -385,6 +389,14 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
           }
         }
         if (stockProblem) setAlertMessage(`El producto se guardó, pero el stock de una variante no: ${stockProblem}`);
+
+        // Fotos reemplazadas o quitadas: se borran del almacenamiento (ya no las usa el producto)
+        const removed = (editingProduct.images ?? []).filter(u => !productData.images.includes(u));
+        const removedPaths = storagePathsFor(removed);
+        if (removedPaths.length > 0) {
+          const { error: rmError } = await supabase.storage.from('product-images').remove(removedPaths);
+          if (rmError) console.warn('No se pudieron borrar fotos reemplazadas:', rmError);
+        }
 
         // Optimistic local state update to avoid reloading screen and losing scroll position
         setProducts(prev => prev.map(p => p.id === editingProduct.id ? { 

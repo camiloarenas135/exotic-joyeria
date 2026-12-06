@@ -4,19 +4,23 @@
 // Las fotos viejas (sin prefijo "hq-") no tienen miniatura y se muestran tal cual.
 
 /** Configuración de la foto grande: nítida en pantallas retina. */
+// alwaysKeepResolution: si la foto pesa más del límite, se baja un poco la compresión
+// pero NUNCA se encoge la foto (antes la librería la achicaba y se veía borrosa).
 export const FULL_IMAGE_OPTIONS = {
-  maxSizeMB: 1.2,
-  maxWidthOrHeight: 1800,
-  initialQuality: 0.92,
+  maxSizeMB: 3,
+  maxWidthOrHeight: 2400,
+  initialQuality: 0.95,
+  alwaysKeepResolution: true,
   fileType: 'image/webp',
   useWebWorker: false, // el worker descarga código de jsdelivr y la CSP lo bloquea
 } as const;
 
-/** Configuración de la miniatura: la tarjeta mide ~400px, 800px cubre retina 2x. */
+/** Configuración de la miniatura: la tarjeta mide ~400px, 1000px cubre celulares 2x-3x. */
 export const THUMB_IMAGE_OPTIONS = {
-  maxSizeMB: 0.3,
-  maxWidthOrHeight: 800,
-  initialQuality: 0.88,
+  maxSizeMB: 0.8,
+  maxWidthOrHeight: 1000,
+  initialQuality: 0.92,
+  alwaysKeepResolution: true,
   fileType: 'image/webp',
   useWebWorker: false,
 } as const;
@@ -35,6 +39,11 @@ export function thumbUrl(url: string | undefined | null): string {
   return HQ_RE.test(url) && !url.endsWith('-thumb.webp')
     ? url.replace(/\.webp$/, '-thumb.webp')
     : url;
+}
+
+/** Foto vieja guardada en nuestro Storage antes del sistema de alta calidad (sin prefijo "hq-"). */
+export function isLegacyProductImage(url: string): boolean {
+  return url.includes('/product-images/products/') && !url.includes('/products/hq-');
 }
 
 /** Rutas de Storage a borrar para una lista de URLs (incluye miniaturas). */
