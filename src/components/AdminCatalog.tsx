@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import imageCompression from 'browser-image-compression';
-import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor, isLegacyProductImage, thumbSrc } from '../lib/images';
+import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, photoFileType, storagePathsFor, isLegacyProductImage, thumbSrc } from '../lib/images';
 import { uploadPhoto, removePhotos } from '../lib/photoStorage';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Edit2, X, Save, Upload, Search, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -236,12 +236,15 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
 
     try {
       // Alta calidad: foto grande para el detalle + miniatura para el catálogo
+      const fileType = photoFileType();
       const fullFile = await imageCompression(file, {
         ...FULL_IMAGE_OPTIONS,
+        fileType,
         onProgress: (progress: number) => setUploadProgress(10 + progress * 0.5),
       });
       const thumbFile = await imageCompression(file, {
         ...THUMB_IMAGE_OPTIONS,
+        fileType,
         onProgress: (progress: number) => setUploadProgress(60 + progress * 0.2),
       });
 

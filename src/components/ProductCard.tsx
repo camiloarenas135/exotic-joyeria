@@ -33,6 +33,8 @@ const ProductCard: React.FC<Props> = ({ product, index, onSelect, onAddToCart })
   const retailRef = wholesale ? (cheapest?.ref ?? product.retailRefCop ?? null) : null;
   const savings = wholesale ? wholesaleSavings(retailRef, shownFinal) : null;
   const hasPromo = !wholesale && shownFinal < shownBase;
+  // Sin precio al detal (p. ej. solo para mayoristas): nunca mostrar $0
+  const noPrice = !wholesale && shownBase <= 0;
   const priority = index < 4;
 
   return (
@@ -81,8 +83,12 @@ const ProductCard: React.FC<Props> = ({ product, index, onSelect, onAddToCart })
       <div className="text-center px-1 flex flex-col grow">
         <h3 className="font-serif text-sm sm:text-base text-ink mb-1 line-clamp-2 min-h-[2.5rem] sm:min-h-[3rem]">{product.name}</h3>
         <p className="font-sans text-sm mb-3">
-          {hasVariants && <span className="text-black/65 text-xs mr-1">Desde</span>}
-          <span className="text-gold-dark font-semibold">{formatCOP(shownFinal)}</span>
+          {hasVariants && !noPrice && <span className="text-black/65 text-xs mr-1">Desde</span>}
+          {noPrice ? (
+            <span className="text-gold-dark font-medium">Precio por consultar</span>
+          ) : (
+            <span className="text-gold-dark font-semibold">{formatCOP(shownFinal)}</span>
+          )}
           {hasPromo && !hasVariants && (
             <span className="ml-2 text-black/65 line-through text-xs">{formatCOP(product.priceCop)}</span>
           )}
@@ -101,6 +107,15 @@ const ProductCard: React.FC<Props> = ({ product, index, onSelect, onAddToCart })
             className="mt-auto w-full border border-ink text-ink py-3 min-h-11 flex items-center justify-center text-xs uppercase tracking-widest font-semibold hover:bg-ink hover:text-ivory transition-colors"
           >
             Avísame por WhatsApp
+          </a>
+        ) : noPrice ? (
+          <a
+            href={whatsappLink(`Hola, quiero consultar el precio de "${product.name}".`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-auto w-full border border-ink text-ink py-3 min-h-11 flex items-center justify-center text-xs uppercase tracking-widest font-semibold hover:bg-ink hover:text-ivory transition-colors"
+          >
+            Consultar precio
           </a>
         ) : (
           <button

@@ -18,11 +18,11 @@ function uploadErrorMessage(status: number): string {
   return 'No se pudo subir la foto. Inténtalo de nuevo.';
 }
 
-/** Sube una foto .webp y devuelve la URL pública que se guarda en la base de datos. */
+/** Sube una foto y devuelve la URL pública que se guarda en la base de datos. */
 export async function uploadPhoto(path: string, file: Blob): Promise<string> {
   const res = await fetch(`/fotos/${path}`, {
     method: 'PUT',
-    headers: { ...(await adminHeaders()), 'Content-Type': 'image/webp' },
+    headers: { ...(await adminHeaders()), 'Content-Type': file.type },
     body: file,
   });
   if (!res.ok) throw new Error(uploadErrorMessage(res.status));

@@ -292,6 +292,35 @@ test.describe('AdminBanners', () => {
     expect(row(writes[0]).image_desktop).toBe(`https://exoticjoyeria.lat${uploads[0]}`);
   });
 
+  test('en Safari/iPhone (sin WebP) la foto se sube como JPEG, no como PNG', async ({ page }) => {
+    await page.addInitScript(() => {
+      const proto = HTMLCanvasElement.prototype;
+      const { toDataURL, toBlob } = proto;
+      const safari = (type?: string) => (type === 'image/webp' ? 'image/png' : type);
+      proto.toDataURL = function (type?: string, q?: number) { return toDataURL.call(this, safari(type), q); };
+      proto.toBlob = function (cb: BlobCallback, type?: string, q?: number) { return toBlob.call(this, cb, safari(type), q); };
+      // Sin OffscreenCanvas la librería usa el canvas normal, como en Safari
+      Reflect.deleteProperty(window, 'OffscreenCanvas');
+    });
+    await stubAdmin(page);
+    const types: (string | undefined)[] = [];
+    const heads: string[] = [];
+    await page.route('**/fotos/**', (route) => {
+      if (route.request().method() === 'PUT') {
+        types.push(route.request().headers()['content-type']);
+        heads.push(route.request().postDataBuffer()?.subarray(0, 3).toString('hex') ?? '');
+      }
+      return route.fulfill({ status: 201, body: '' });
+    });
+    await openTab(page, /Banners/i);
+    await page.getByRole('button', { name: /Nuevo banner/ }).click();
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await page.locator('input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
+    await expect.poll(() => types.length).toBe(1);
+    expect(types).toEqual(['image/jpeg']);
+    expect(heads.every((h) => h === '' || h === 'ffd8ff')).toBe(true);
+  });
+
   test('valida destino incompleto y enlace externo inseguro sin llamar a la base', async ({ page }) => {
     await stubAdmin(page);
     const writes = captureWrites(page, 'hero_slides');

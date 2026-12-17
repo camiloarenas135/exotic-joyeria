@@ -19,8 +19,8 @@ function emptyResponse(status) {
   return new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-// Clave sin query: ?x=1, ?x=2… no pueden forzar lecturas repetidas
-const cacheKey = (path) => new Request(`https://${APEX}/fotos/${path}?v=r2`);
+// Clave sin query: ?x=1, ?x=2… no pueden forzar lecturas repetidas. Cambiar la versión descarta lo ya guardado en caché
+const cacheKey = (path) => new Request(`https://${APEX}/fotos/${path}?v=r3`);
 
 async function servePhoto(request, env, ctx, path) {
   const key = cacheKey(path);
@@ -79,17 +79,28 @@ async function isAdmin(request) {
   }
 }
 
+/**
+ * Tipo real según los primeros bytes. El nombre siempre termina en .webp, pero Safari/iPhone no sabe
+ * crear WebP y manda JPEG (o PNG): son válidos y se guardan con su tipo verdadero.
+ */
+function imageType(bytes) {
+  const text = String.fromCharCode(...bytes);
+  if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return 'image/webp';
+  if (text.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png';
+  if (text.startsWith('\xff\xd8\xff')) return 'image/jpeg';
+  return null;
+}
+
 async function uploadPhoto(request, env, path) {
   if (!path.endsWith('.webp')) return emptyResponse(415);
   if (Number(request.headers.get('Content-Length')) > MAX_UPLOAD) return emptyResponse(413);
   const body = await request.arrayBuffer();
   if (body.byteLength > MAX_UPLOAD) return emptyResponse(413);
-  // Firma real de un .webp: "RIFF" + tamaño + "WEBP"
-  const head = new TextDecoder('latin1').decode(body.slice(0, 12));
-  if (!head.startsWith('RIFF') || head.slice(8) !== 'WEBP') return emptyResponse(415);
+  const contentType = imageType(new Uint8Array(body, 0, Math.min(12, body.byteLength)));
+  if (!contentType) return emptyResponse(415);
   // Nunca sobrescribe: los nombres son únicos y la foto queda en caché un año
   const saved = await env.FOTOS.put(path, body, {
-    httpMetadata: { contentType: 'image/webp' },
+    httpMetadata: { contentType },
     onlyIf: new Headers({ 'If-None-Match': '*' }),
   });
   return emptyResponse(saved ? 201 : 409);

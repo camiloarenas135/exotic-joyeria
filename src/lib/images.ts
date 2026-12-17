@@ -1,7 +1,17 @@
 // Fotos de producto en alta calidad: al subir se guardan DOS archivos.
 //   products/hq-<id>.webp        -> grande (modal de detalle, zoom en celular)
 //   products/hq-<id>-thumb.webp  -> miniatura (tarjetas del catálogo)
-// Las fotos viejas (sin prefijo "hq-") no tienen miniatura y se muestran tal cual.
+// Las fotos viejas (sin prefijo "hq-") también tienen su <nombre>-thumb.webp en R2 (creadas el 17-dic-2026).
+
+/**
+ * Formato en que este navegador puede guardar fotos. Safari/iPhone no sabe crear WebP y devolvía PNG sin avisar
+ * (miniaturas de 1 MB y fotos de 5 MB): ahí se usa JPEG, con la misma resolución y calidad.
+ */
+export function photoFileType(): 'image/webp' | 'image/jpeg' {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  return canvas.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+}
 
 /** Configuración de la foto grande: nítida en pantallas retina. */
 // alwaysKeepResolution: si la foto pesa más del límite, se baja un poco la compresión
@@ -11,7 +21,6 @@ export const FULL_IMAGE_OPTIONS = {
   maxWidthOrHeight: 2400,
   initialQuality: 0.95,
   alwaysKeepResolution: true,
-  fileType: 'image/webp',
   useWebWorker: false, // el worker descarga código de jsdelivr y la CSP lo bloquea
 } as const;
 
@@ -21,7 +30,6 @@ export const THUMB_IMAGE_OPTIONS = {
   maxWidthOrHeight: 1000,
   initialQuality: 0.92,
   alwaysKeepResolution: true,
-  fileType: 'image/webp',
   useWebWorker: false,
 } as const;
 
@@ -31,13 +39,12 @@ export function newProductImagePaths(): { full: string; thumb: string } {
   return { full: `products/${id}.webp`, thumb: `products/${id}-thumb.webp` };
 }
 
-const HQ_RE = /\/products\/hq-[^/]+?\.webp$/;
-
-/** URL de la miniatura si la foto la tiene; si no, la misma URL. */
+/** URL de la miniatura de una foto de producto nuestra; cualquier otra URL se devuelve igual. */
 export function thumbUrl(url: string | undefined | null): string {
   if (!url) return '';
-  return HQ_RE.test(url) && !url.endsWith('-thumb.webp')
-    ? url.replace(/\.webp$/, '-thumb.webp')
+  const path = url.match(STORED_PHOTO_RE)?.[1];
+  return path?.startsWith('products/') && !path.endsWith('-thumb.webp')
+    ? url.replace(/\.[a-z]+$/i, '-thumb.webp')
     : url;
 }
 

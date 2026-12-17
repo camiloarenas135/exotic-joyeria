@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, type FormEvent, type ChangeEvent } from 'react';
 import imageCompression from 'browser-image-compression';
-import { photoSrc } from '../lib/images';
+import { photoFileType, photoSrc } from '../lib/images';
 import { uploadPhoto } from '../lib/photoStorage';
 import { Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, Save, X, Upload } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -78,7 +78,7 @@ async function uploadWebp(file: File, maxWidth: number): Promise<string> {
     maxSizeMB: 1,
     maxWidthOrHeight: maxWidth,
     initialQuality: 0.92,
-    fileType: 'image/webp',
+    fileType: photoFileType(),
     useWebWorker: false, // el worker descarga código de jsdelivr y la CSP lo bloquea
   });
   const path = `hero/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;

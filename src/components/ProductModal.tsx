@@ -42,6 +42,7 @@ export default function ProductModal({ product, onClose }: Props) {
   const available = stockFor(product, variant?.name, byVariant);
   const soldOut = available <= 0;
   const wholesale = product.channel === 'wholesale';
+  const noPrice = !wholesale && base <= 0;
 
   return createPortal(
     <div ref={panelRef} className="fixed inset-0 z-55 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label={product.name}>
@@ -115,7 +116,7 @@ export default function ProductModal({ product, onClose }: Props) {
             </div>
           ) : (
             <p className="mb-6">
-              <span className="text-xl text-gold-dark font-semibold">{formatCOP(unit)}</span>
+              <span className="text-xl text-gold-dark font-semibold">{noPrice ? 'Precio por consultar' : formatCOP(unit)}</span>
               {unit < base && <span className="ml-3 text-black/65 line-through text-sm">{formatCOP(base)}</span>}
             </p>
           )}
@@ -170,6 +171,15 @@ export default function ProductModal({ product, onClose }: Props) {
                 className="w-full py-3 min-h-11 flex items-center justify-center border border-ink text-ink uppercase tracking-widest text-xs font-semibold hover:bg-ink hover:text-ivory transition-colors"
               >
                 Avísame por WhatsApp
+              </a>
+            ) : noPrice ? (
+              <a
+                href={whatsappLink(`Hola, quiero consultar el precio de "${product.name}${variant ? ` (${variant.name})` : ''}".`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 min-h-11 flex items-center justify-center border border-ink text-ink uppercase tracking-widest text-xs font-semibold hover:bg-ink hover:text-ivory transition-colors"
+              >
+                Consultar precio
               </a>
             ) : (
               <button
