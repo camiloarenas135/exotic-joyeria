@@ -3,6 +3,7 @@ import { AlertTriangle, ChevronLeft, ChevronRight, ImageOff, Save, Search, X } f
 import { supabase } from '../lib/supabase';
 import { sanitizeSearchQuery } from '../lib/sanitize';
 import { adminErrorMessage, formatCOP } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import { fetchWholesaleMin, forgetWholesaleMin } from '../lib/wholesale';
 import { useCategories } from '../context/CategoriesContext';
 
@@ -474,7 +475,7 @@ export default function AdminWholesalePrices() {
                     <td data-label="Producto" data-block className="px-3 py-3">
                       <div className="flex items-center gap-3 text-left">
                         <div className="size-12 bg-gray-100 shrink-0 overflow-hidden flex items-center justify-center text-black/65">
-                          {r.image ? <img src={r.image} alt="" width={48} height={48} loading="lazy" className="size-full object-cover" referrerPolicy="no-referrer" /> : <ImageOff size={16} />}
+                          {r.image ? <img src={thumbSrc(r.image)} alt="" width={48} height={48} loading="lazy" className="size-full object-cover" referrerPolicy="no-referrer" /> : <ImageOff size={16} />}
                         </div>
                         <span className="font-medium text-black break-words min-w-0">{r.name}</span>
                       </div>

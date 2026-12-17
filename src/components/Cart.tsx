@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { checkRateLimit, recordRateLimit, formatCooldown } from '../lib/rateLimiter';
 import { sanitizeString, sanitizePhone, readSafeLocalStorage } from '../lib/sanitize';
 import { formatCOP, orderErrorMessage } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import { whatsappLink } from '../lib/config';
 
 interface OrderLineResult {
@@ -140,7 +141,7 @@ export default function Cart() {
                   <div key={item.cartItemId} className="flex gap-4">
                     <div className="w-24 h-24 bg-surface shrink-0">
                       <img
-                        src={item.image}
+                        src={thumbSrc(item.image)}
                         alt={item.name}
                         width={96}
                         height={96}

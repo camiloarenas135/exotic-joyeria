@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ImageOff, MessageCircle, Minus, Plus, X } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { formatCOP } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import { whatsappLink } from '../lib/config';
 import { sanitizePhone, sanitizeString, readSafeLocalStorage, writeSafeLocalStorage } from '../lib/sanitize';
 import { useDialog } from '../lib/useDialog';
@@ -58,7 +59,7 @@ function PieceCard({ piece, qty, total, cap, sel, onChange }: { key?: string; pi
     <li data-testid="kit-piece" className="border border-black/10 bg-ivory flex flex-col">
       <div className="relative aspect-square bg-surface">
         {piece.image && !imgFailed ? (
-          <img src={piece.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setImgFailed(true)} className="absolute inset-0 size-full object-cover" />
+          <img src={thumbSrc(piece.image)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setImgFailed(true)} className="absolute inset-0 size-full object-cover" />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center text-black/40" aria-hidden>
             <ImageOff size={28} />

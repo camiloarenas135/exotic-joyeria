@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { BarChart3, Layers, TrendingUp, AlertTriangle, DollarSign, RefreshCw, X } from 'lucide-react';
 import { toTitleCase } from '../lib/sanitize';
 import { formatCOP, parseCOP } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 
 interface SalesOrder {
   id: string;
@@ -449,7 +450,7 @@ export default function AdminStats({ onEditProduct }: AdminStatsProps = {}) {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {outOfStockProducts.map((product) => {
-                    const imgUrl = product.images?.[0] || '';
+                    const imgUrl = thumbSrc(product.images?.[0]);
                     return (
                       <div 
                         key={product.id} 

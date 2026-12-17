@@ -6,6 +6,7 @@ import { ShoppingBag, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppContext, unitPriceFor, basePriceFor, type Product } from '../context/AppContext';
 import { sanitizeString } from '../lib/sanitize';
 import { formatCOP } from '../lib/pricing';
+import { photoSrc } from '../lib/images';
 import { whatsappLink } from '../lib/config';
 import WholesaleProductPanel from './WholesaleProductPanel';
 import { LOW_STOCK_NOTICE, stockFor, useVariantStockMode } from '../lib/stock';
@@ -67,7 +68,7 @@ export default function ProductModal({ product, onClose }: Props) {
         <div className="w-full md:w-2/5 bg-surface relative aspect-[4/5] md:aspect-auto shrink-0">
           {images[imageIdx] && (
             <img
-              src={images[imageIdx]}
+              src={photoSrc(images[imageIdx])}
               alt={product.name}
               width={480}
               height={600}

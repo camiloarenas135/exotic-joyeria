@@ -8,6 +8,7 @@ import { useChannel } from '../context/ChannelContext';
 import { useWholesaleCart, type WLine } from '../context/WholesaleCartContext';
 import { fetchWholesaleMin, useWholesaleMin } from '../lib/wholesale';
 import { formatCOP, orderErrorMessage, wholesaleSavings } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import { sanitizeString, sanitizePhone } from '../lib/sanitize';
 import { whatsappLink } from '../lib/config';
 
@@ -124,7 +125,7 @@ export default function WholesaleCartDrawer() {
                 <li key={g[0].productId} className="border border-black/10 bg-white p-3" data-testid="order-group">
                   <div className="flex gap-3 mb-3">
                     <div className="size-16 bg-surface shrink-0 overflow-hidden">
-                      {g[0].image && <img src={g[0].image} alt="" width={64} height={64} className="size-full object-cover" referrerPolicy="no-referrer" />}
+                      {g[0].image && <img src={thumbSrc(g[0].image)} alt="" width={64} height={64} className="size-full object-cover" referrerPolicy="no-referrer" />}
                     </div>
                     <p className="font-serif text-sm text-ink self-center break-words min-w-0">{g[0].name || 'Producto'}</p>
                   </div>

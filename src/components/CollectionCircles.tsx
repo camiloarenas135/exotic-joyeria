@@ -5,6 +5,7 @@ import { Tag } from 'lucide-react';
 import { useCategories } from '../context/CategoriesContext';
 import { useChannel } from '../context/ChannelContext';
 import ScrollRow from './ScrollRow';
+import { thumbSrc } from '../lib/images';
 
 interface Props {
   /** Slug de la colección actual: se resalta con un anillo dorado. */
@@ -58,7 +59,7 @@ const CircleItem: React.FC<ItemProps> = ({ to, name, image, imageLoading, active
           >
             {showImg ? (
               <img
-                src={image!}
+                src={thumbSrc(image)}
                 alt=""
                 width={120}
                 height={120}

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { type HeroSlide } from '../lib/types';
+import { photoSrc } from '../lib/images';
 import { resolveLink } from '../lib/bannerLink';
 import { useCategories } from '../context/CategoriesContext';
 
@@ -83,10 +84,10 @@ export default function HeroCarousel() {
       <div className="relative h-[60svh] min-h-[380px] max-h-[640px]">
         {slide.image_desktop ? (
           <picture>
-            {slide.image_mobile && <source media="(max-width: 767px)" srcSet={slide.image_mobile} />}
+            {slide.image_mobile && <source media="(max-width: 767px)" srcSet={photoSrc(slide.image_mobile)} />}
             <img
               key={slide.id}
-              src={slide.image_desktop}
+              src={photoSrc(slide.image_desktop)}
               alt=""
               width={1600}
               height={640}

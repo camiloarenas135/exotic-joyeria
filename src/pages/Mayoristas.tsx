@@ -5,6 +5,7 @@ import { useChannel } from '../context/ChannelContext';
 import { fetchCatalog } from '../lib/catalog';
 import { useWholesaleMin } from '../lib/wholesale';
 import { formatCOP } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import { whatsappLink } from '../lib/config';
 import { primaryBtn } from '../components/WholesaleAuth';
 
@@ -58,7 +59,7 @@ function LockedPreview() {
         {items.map((p) => (
           <li key={p.id} className="flex flex-col">
             <div className="relative aspect-[4/5] bg-surface overflow-hidden mb-2">
-              {p.image && <img src={p.image} alt={p.name} width={240} height={300} loading="lazy" className="size-full object-cover" referrerPolicy="no-referrer" />}
+              {p.image && <img src={thumbSrc(p.image)} alt={p.name} width={240} height={300} loading="lazy" className="size-full object-cover" referrerPolicy="no-referrer" />}
               <span className="absolute inset-x-0 bottom-0 bg-ink/80 text-ivory text-[11px] flex items-center justify-center gap-1.5 py-1.5 px-2 text-center">
                 <Lock size={12} aria-hidden /> Inicia sesión para ver el precio
               </span>

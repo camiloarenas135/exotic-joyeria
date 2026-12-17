@@ -41,6 +41,24 @@ export function thumbUrl(url: string | undefined | null): string {
     : url;
 }
 
+// Solo las carpetas públicas de la tienda; debe coincidir con PHOTO en worker/index.js
+const STORED_PHOTO_RE = /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/product-images\/((?:products|hero)\/[\w.-]+\.(?:webp|jpe?g|png))$/i;
+
+/**
+ * URL para MOSTRAR una foto: pasa por /fotos/ de nuestro dominio (caché de Cloudflare) y no gasta
+ * la cuota de tráfico de Supabase en cada visita. En la base de datos se sigue guardando la URL original.
+ */
+export function photoSrc(url: string | undefined | null): string {
+  if (!url) return '';
+  const m = url.match(STORED_PHOTO_RE);
+  return m ? `/fotos/${m[1]}` : url;
+}
+
+/** Igual que photoSrc, pero con la miniatura: usar en todo lo que no sea la foto ampliada. */
+export function thumbSrc(url: string | undefined | null): string {
+  return photoSrc(thumbUrl(url));
+}
+
 /** Foto vieja guardada en nuestro Storage antes del sistema de alta calidad (sin prefijo "hq-"). */
 export function isLegacyProductImage(url: string): boolean {
   return url.includes('/product-images/products/') && !url.includes('/products/hq-');

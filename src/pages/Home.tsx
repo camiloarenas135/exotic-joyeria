@@ -20,6 +20,7 @@ import { useKitCatalog, KIT_DEFAULT_CAP_COP } from '../lib/kit';
 import { useChannel } from '../context/ChannelContext';
 import { useWholesaleMin } from '../lib/wholesale';
 import { formatCOP } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import type { Channel } from '../lib/types';
 import type { Product } from '../context/AppContext';
 
@@ -190,7 +191,7 @@ export default function Home() {
               title="Oro laminado 18k, hecho para durar"
               media={
                 editorialImg ? (
-                  <img src={editorialImg} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />
+                  <img src={thumbSrc(editorialImg)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />
                 ) : (
                   <div data-testid="editorial-fallback" className="absolute inset-0 bg-ink flex flex-col items-center justify-center gap-4 border border-gold/40">
                     <LogoMark className="h-24 w-auto" />

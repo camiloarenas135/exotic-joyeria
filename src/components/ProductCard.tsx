@@ -4,7 +4,7 @@ import { type Product } from '../context/AppContext';
 import { formatCOP, discountLabel, applyDiscount, wholesaleSavings } from '../lib/pricing';
 import { whatsappLink } from '../lib/config';
 import { useVariantStockMode } from '../lib/stock';
-import { thumbUrl } from '../lib/images';
+import { photoSrc, thumbSrc } from '../lib/images';
 
 interface Props {
   product: Product;
@@ -18,9 +18,10 @@ const ProductCard: React.FC<Props> = ({ product, index, onSelect, onAddToCart })
   const [imgFailed, setImgFailed] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
   const images = product.images && product.images.length > 0 ? product.images : [product.image];
-  const shownFull = hover && images[1] ? images[1] : images[0];
+  const current = hover && images[1] ? images[1] : images[0];
+  const shownFull = photoSrc(current);
   // Miniatura liviana para el catálogo; si no existe, la foto grande
-  const shown = thumbFailed ? shownFull : thumbUrl(shownFull);
+  const shown = thumbFailed ? shownFull : thumbSrc(current);
   const soldOut = product.stock <= 0;
   const hasVariants = (product.variants?.length ?? 0) > 0;
   const byVariant = useVariantStockMode();

@@ -26,6 +26,14 @@ export default defineConfig({
     },
   },
   server: {
+    // En local no corre el Worker: /fotos/* va directo a Supabase Storage
+    proxy: {
+      '/fotos': {
+        target: 'https://bimkpnteulwsqxxdfopx.supabase.co',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/fotos/, '/storage/v1/object/public/product-images'),
+      },
+    },
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modify—file watching is disabled to prevent flickering during agent edits.
     hmr: process.env.DISABLE_HMR !== 'true',

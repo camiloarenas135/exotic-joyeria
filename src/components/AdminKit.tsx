@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ImageOff, Plus, Save, Search, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { formatCOP } from '../lib/pricing';
+import { thumbSrc } from '../lib/images';
 import { sanitizeSearchQuery } from '../lib/sanitize';
 import {
   adminKitList,
@@ -221,7 +222,7 @@ export default function AdminKit() {
               <li key={p.productId} className="border border-black/10 p-3 sm:p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   {p.image ? (
-                    <img src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-14 object-cover shrink-0" />
+                    <img src={thumbSrc(p.image)} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-14 object-cover shrink-0" />
                   ) : (
                     <span className="size-14 bg-surface flex items-center justify-center shrink-0" aria-hidden>
                       <ImageOff size={18} className="text-black/40" />

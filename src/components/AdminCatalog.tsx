@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import imageCompression from 'browser-image-compression';
-import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor, isLegacyProductImage } from '../lib/images';
+import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor, isLegacyProductImage, thumbSrc } from '../lib/images';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Edit2, X, Save, Upload, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { sanitizeString, sanitizeNumber, sanitizeSearchQuery, toTitleCase } from '../lib/sanitize';
@@ -655,7 +655,7 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
                 <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-black/5">
                   {product.images?.[0] ? (
                     <img 
-                      src={product.images[0]} 
+                      src={thumbSrc(product.images[0])} 
                       alt={product.name} 
                       className={`w-full h-full object-cover object-center ${product.stock <= 0 ? 'opacity-40 grayscale' : ''}`}
                       referrerPolicy="no-referrer"
