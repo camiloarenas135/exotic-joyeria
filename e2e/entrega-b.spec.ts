@@ -269,6 +269,12 @@ test.describe('AdminBanners', () => {
 
   test('crea un banner nuevo (con imagen subida) y envía link_type/link_ref con link null', async ({ page }) => {
     await stubAdmin(page);
+    // La foto se sube al Worker (/fotos/*): nunca al sitio real desde las pruebas
+    const uploads: string[] = [];
+    await page.route('**/fotos/**', (route) => {
+      if (route.request().method() === 'PUT') uploads.push(new URL(route.request().url()).pathname);
+      return route.fulfill({ status: 201, body: '' });
+    });
     const writes = captureWrites(page, 'hero_slides');
     await openTab(page, /Banners/i);
     await page.getByRole('button', { name: /Nuevo banner/ }).click();
@@ -282,6 +288,8 @@ test.describe('AdminBanners', () => {
     await expect.poll(() => writes.length).toBe(1);
     expect(writes[0].method).toBe('POST');
     expect(row(writes[0])).toMatchObject({ link_type: 'collection', link_ref: CAT_ANILLOS, link: null });
+    expect(uploads).toHaveLength(1);
+    expect(row(writes[0]).image_desktop).toBe(`https://exoticjoyeria.lat${uploads[0]}`);
   });
 
   test('valida destino incompleto y enlace externo inseguro sin llamar a la base', async ({ page }) => {

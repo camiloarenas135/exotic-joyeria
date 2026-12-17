@@ -42,11 +42,12 @@ export function thumbUrl(url: string | undefined | null): string {
 }
 
 // Solo las carpetas públicas de la tienda; debe coincidir con PHOTO en worker/index.js
-const STORED_PHOTO_RE = /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/product-images\/((?:products|hero)\/[\w.-]+\.(?:webp|jpe?g|png))$/i;
+// Vale para las fotos nuevas (exoticjoyeria.lat/fotos/) y las que se subieron cuando vivían en Supabase.
+const STORED_PHOTO_RE = /^https:\/\/(?:exoticjoyeria\.lat\/fotos|[^/]+\.supabase\.co\/storage\/v1\/object\/public\/product-images)\/((?:products|hero)\/[\w.-]+\.(?:webp|jpe?g|png))$/i;
 
 /**
- * URL para MOSTRAR una foto: pasa por /fotos/ de nuestro dominio (caché de Cloudflare) y no gasta
- * la cuota de tráfico de Supabase en cada visita. En la base de datos se sigue guardando la URL original.
+ * URL para MOSTRAR una foto: pasa por /fotos/ de nuestro dominio (Cloudflare R2 + caché) y no gasta
+ * la cuota de tráfico de Supabase.
  */
 export function photoSrc(url: string | undefined | null): string {
   if (!url) return '';
@@ -64,14 +65,13 @@ export function isLegacyProductImage(url: string): boolean {
   return url.includes('/product-images/products/') && !url.includes('/products/hq-');
 }
 
-/** Rutas de Storage a borrar para una lista de URLs (incluye miniaturas). */
+/** Rutas de las fotos a borrar para una lista de URLs (incluye miniaturas). */
 export function storagePathsFor(urls: string[]): string[] {
   return urls
-    .filter((url) => url.includes('product-images/'))
     .flatMap((url) => {
       const thumb = thumbUrl(url);
       return thumb !== url ? [url, thumb] : [url];
     })
-    .map((url) => url.split('product-images/')[1])
+    .map((url) => url.match(STORED_PHOTO_RE)?.[1] ?? '')
     .filter(Boolean);
 }

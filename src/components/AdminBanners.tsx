@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, type FormEvent, type ChangeEvent } from 'react';
 import imageCompression from 'browser-image-compression';
+import { photoSrc } from '../lib/images';
+import { uploadPhoto } from '../lib/photoStorage';
 import { Plus, Pencil, Trash2, Eye, EyeOff, ArrowUp, ArrowDown, Save, X, Upload } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { isSafeLink, type HeroSlide, type HeroLinkType } from '../lib/types';
@@ -80,12 +82,7 @@ async function uploadWebp(file: File, maxWidth: number): Promise<string> {
     useWebWorker: false, // el worker descarga código de jsdelivr y la CSP lo bloquea
   });
   const path = `hero/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.webp`;
-  const { error } = await supabase.storage.from('product-images').upload(path, compressed, {
-    contentType: 'image/webp',
-    cacheControl: '31536000',
-  });
-  if (error) throw error;
-  return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+  return uploadPhoto(path, compressed);
 }
 
 export default function AdminBanners() {
@@ -274,7 +271,7 @@ export default function AdminBanners() {
               <div key={kind}>
                 <label className={labelCls}>Imagen {kind === 'desktop' ? 'de escritorio (obligatoria)' : 'de móvil (opcional)'}</label>
                 <div className="border border-dashed border-black/20 bg-white p-3 flex flex-col gap-2">
-                  {value && <img src={value} alt="Vista previa" className="w-full max-h-40 object-cover" />}
+                  {value && <img src={photoSrc(value)} alt="Vista previa" className="w-full max-h-40 object-cover" />}
                   <label className="cursor-pointer text-xs uppercase tracking-wider flex items-center gap-2 text-black/60 hover:text-gold">
                     <Upload size={14} />
                     {uploading === kind ? 'Subiendo...' : value ? 'Cambiar imagen' : 'Subir imagen'}
@@ -344,7 +341,7 @@ export default function AdminBanners() {
 
           {form.image_desktop && (
             <div className="md:col-span-2 relative h-40 overflow-hidden bg-black text-white">
-              <img src={form.image_desktop} alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
+              <img src={photoSrc(form.image_desktop)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
               <div className="relative z-10 h-full flex flex-col justify-center items-start p-6">
                 {form.title && <p className="font-serif text-2xl">{form.title}</p>}
                 {form.subtitle && <p className="text-sm text-white/80">{form.subtitle}</p>}
@@ -373,7 +370,7 @@ export default function AdminBanners() {
             const state = windowState(s.starts_at, s.ends_at);
             return (
               <div key={s.id} className={`border border-black/10 flex flex-col sm:flex-row gap-4 p-3 ${s.is_active ? '' : 'opacity-60'}`}>
-                <img src={s.image_desktop} alt={s.title || 'Banner'} className="w-full sm:w-56 h-28 object-cover bg-gray-100" loading="lazy" />
+                <img src={photoSrc(s.image_desktop)} alt={s.title || 'Banner'} className="w-full sm:w-56 h-28 object-cover bg-gray-100" loading="lazy" />
                 <div className="flex-1 min-w-0">
                   <p className="font-serif text-black truncate">{s.title || '(sin título)'}</p>
                   <p className="text-xs text-black/65 truncate">{s.subtitle}</p>

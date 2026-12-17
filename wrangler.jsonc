@@ -7,5 +7,7 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": true
-  }
+  },
+  // Fotos de productos y banners (worker/index.js, ruta /fotos/*)
+  "r2_buckets": [{ "binding": "FOTOS", "bucket_name": "exotic-fotos" }]
 }

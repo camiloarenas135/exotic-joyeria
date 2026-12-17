@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import imageCompression from 'browser-image-compression';
 import { FULL_IMAGE_OPTIONS, THUMB_IMAGE_OPTIONS, newProductImagePaths, storagePathsFor, isLegacyProductImage, thumbSrc } from '../lib/images';
+import { uploadPhoto, removePhotos } from '../lib/photoStorage';
 import { supabase } from '../lib/supabase';
 import { Plus, Trash2, Edit2, X, Save, Upload, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { sanitizeString, sanitizeNumber, sanitizeSearchQuery, toTitleCase } from '../lib/sanitize';
@@ -245,37 +246,14 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
       });
 
       const { full: filePath, thumb: thumbPath } = newProductImagePaths();
-      const uploadOpts = {
-        contentType: 'image/webp',
-        cacheControl: '31536000', // nombres únicos: seguro cachear un año
-      };
-
-      let { error: uploadError } = await supabase.storage
-        .from('product-images')
-        .upload(thumbPath, thumbFile, uploadOpts);
-
-      if (!uploadError) {
-        ({ error: uploadError } = await supabase.storage
-          .from('product-images')
-          .upload(filePath, fullFile, uploadOpts));
-        if (uploadError) {
-          await supabase.storage.from('product-images').remove([thumbPath]);
-        }
-      }
-
-      if (uploadError) {
-        // Detect storage quota / size errors
-        const msg = uploadError.message?.toLowerCase() || '';
-        const status = (uploadError as any).statusCode || 0;
-        if (msg.includes('quota') || msg.includes('storage limit') || msg.includes('payload too large') || status === 413 || msg.includes('exceeded') || msg.includes('space')) {
-          throw new Error('El almacenamiento de Supabase está lleno. Elimina imágenes de productos que ya no uses o contacta al administrador para ampliar el plan de almacenamiento.');
-        }
+      await uploadPhoto(thumbPath, thumbFile);
+      let publicUrl: string;
+      try {
+        publicUrl = await uploadPhoto(filePath, fullFile);
+      } catch (uploadError) {
+        await removePhotos([thumbPath]);
         throw uploadError;
       }
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('product-images')
-        .getPublicUrl(filePath);
 
       // Renovar fotos: la foto nueva toma el lugar de la primera foto vieja (baja resolución),
       // así la "Principal" se actualiza sin tener que borrar a mano. Si no hay viejas, se agrega al final.
@@ -393,10 +371,7 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
         // Fotos reemplazadas o quitadas: se borran del almacenamiento (ya no las usa el producto)
         const removed = (editingProduct.images ?? []).filter(u => !productData.images.includes(u));
         const removedPaths = storagePathsFor(removed);
-        if (removedPaths.length > 0) {
-          const { error: rmError } = await supabase.storage.from('product-images').remove(removedPaths);
-          if (rmError) console.warn('No se pudieron borrar fotos reemplazadas:', rmError);
-        }
+        await removePhotos(removedPaths);
 
         // Optimistic local state update to avoid reloading screen and losing scroll position
         setProducts(prev => prev.map(p => p.id === editingProduct.id ? { 
@@ -438,23 +413,15 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
       // Find the product to get its image URLs
       const product = products.find(p => p.id === productToDelete);
       
-      // Delete images from Storage if they are Supabase Storage URLs
-      if (product && product.images && product.images.length > 0) {
-        const filesToDelete = storagePathsFor(product.images);
-
-        if (filesToDelete.length > 0) {
-          await supabase.storage
-            .from('product-images')
-            .remove(filesToDelete);
-        }
-      }
-
       const { error } = await supabase
         .from('products')
         .delete()
         .eq('id', productToDelete);
       
       if (error) throw error;
+
+      // Las fotos se borran solo cuando el producto ya se eliminó
+      await removePhotos(storagePathsFor(product?.images ?? []));
       
       // Update local state directly to prevent list unmounting and scroll jump
       setProducts(prev => prev.filter(p => p.id !== productToDelete));
@@ -511,9 +478,7 @@ export default function AdminCatalog({ editProductId, onClearEditProduct }: Admi
       const { error } = await supabase.from('products').delete().in('id', ids);
       if (error) throw error;
 
-      if (filesToDelete.length > 0) {
-        await supabase.storage.from('product-images').remove(filesToDelete);
-      }
+      await removePhotos(filesToDelete);
 
       setProducts(prev => prev.filter(p => !selectedIds.has(p.id)));
       setTotalCount(prev => Math.max(0, prev - ids.length));
